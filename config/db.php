@@ -22,7 +22,7 @@ $required = [
 
 foreach ($required as $key) {
     if (!isset($env[$key])) {
-        die("Missing environment variable: {$key}");
+        die("Missing environment variable: $key");
     }
 }
 
