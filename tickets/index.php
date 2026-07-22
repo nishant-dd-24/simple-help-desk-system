@@ -28,6 +28,7 @@ $stmt = $pdo->prepare("
         t.priority,
         t.created_at,
         t.updated_at,
+        t.assigned_to,
         c.name AS category_name
     FROM tickets t
     INNER JOIN categories c
@@ -133,11 +134,29 @@ $tickets = $stmt->fetchAll();
                                 </a>
 
                                 <a
-                                    href="edit.php?id=<?= escape($ticket['id']) ?>"
-                                    class="btn btn-sm btn-outline-secondary"
+                                        href="edit.php?id=<?= escape($ticket['id']) ?>"
+                                        class="btn btn-sm btn-outline-secondary"
                                 >
                                     Edit
                                 </a>
+
+                                <?php if ($_SESSION['user_role'] === 'admin' && $ticket['status'] !== 'closed'): ?>
+                                    <a
+                                            href="assign.php?id=<?= escape($ticket['id']) ?>"
+                                            class="btn btn-sm btn-outline-success"
+                                    >
+                                        <?= $ticket['assigned_to'] ? 'Reassign' : 'Assign' ?>
+                                    </a>
+                                <?php endif; ?>
+
+                                <?php if ($ticket['status'] !== 'closed'): ?>
+                                    <a
+                                            href="update_status.php?id=<?= escape($ticket['id']) ?>"
+                                            class="btn btn-sm btn-outline-warning"
+                                    >
+                                        Status
+                                    </a>
+                                <?php endif; ?>
 
                             </div>
                         </td>

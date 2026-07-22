@@ -146,6 +146,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 Edit
             </a>
 
+            <?php if ($_SESSION['user_role'] === 'admin' && $ticket['status'] !== 'closed'): ?>
+                <a
+                        href="assign.php?id=<?= escape($ticket['id']) ?>"
+                        class="btn btn-success"
+                >
+                    <?= $ticket['assigned_to'] ? 'Reassign' : 'Assign' ?>
+                </a>
+            <?php endif; ?>
+
+            <?php if ($ticket['status'] !== 'closed'): ?>
+                <a
+                        href="update_status.php?id=<?= escape($ticket['id']) ?>"
+                        class="btn btn-warning"
+                >
+                    Update Status
+                </a>
+            <?php endif; ?>
+
             <a href="index.php" class="btn btn-secondary">
                 Back
             </a>

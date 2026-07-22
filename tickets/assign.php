@@ -112,7 +112,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->bindParam(':ticketId', $id, PDO::PARAM_INT);
             $stmt->execute();
 
-            if ($ticket['status'] === 'open') {
+            if ($ticket['status'] === 'open' || $ticket['status'] === 'reopened') {
                 update_ticket_status(
                     $pdo,
                     $id,
