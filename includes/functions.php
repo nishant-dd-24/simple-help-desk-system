@@ -58,8 +58,8 @@ function flash_error(?string $message = null): ?string {
     return null;
 }
 
-function format_ticket_no(int $id): string {
-    return 'TCK-' . str_pad((string)$id, 4, '0', STR_PAD_LEFT);
+function generate_ticket_no(): string {
+    return 'TCK-' . strtoupper(bin2hex(random_bytes(6)));
 }
 
 function get_status_badge_class(string $status): string {
@@ -82,4 +82,65 @@ function get_priority_badge_class(string $priority): string {
         'urgent' => 'bg-danger',
         default  => 'bg-light text-dark'
     };
+}
+
+
+function update_ticket_status(
+    PDO $pdo,
+    int $ticketId,
+    string $newStatus,
+    int $changedBy
+): void {
+
+    $stmt = $pdo->prepare("
+        SELECT status
+        FROM tickets
+        WHERE id = :ticketId
+    ");
+
+    $stmt->bindParam(':ticketId', $ticketId, PDO::PARAM_INT);
+    $stmt->execute();
+
+    $oldStatus = $stmt->fetchColumn();
+
+    if ($oldStatus === false) {
+        throw new RuntimeException('Ticket not found.');
+    }
+
+    if ($oldStatus === $newStatus) {
+        return;
+    }
+
+    $stmt = $pdo->prepare("
+        update tickets
+        set
+            status = :newStatus,
+            updated_at = CURRENT_TIMESTAMP
+        where id = :ticketId
+    ");
+
+    $stmt->bindParam(':newStatus', $newStatus);
+    $stmt->bindParam(':ticketId', $ticketId, PDO::PARAM_INT);
+    $stmt->execute();
+
+    $stmt = $pdo->prepare("
+        INSERT INTO ticket_status_log (
+            ticket_id,
+            old_status,
+            new_status,
+            changed_by
+        )
+        VALUES (
+            :ticketId,
+            :oldStatus,
+            :newStatus,
+            :changedBy
+        )
+    ");
+
+    $stmt->bindParam(':ticketId', $ticketId, PDO::PARAM_INT);
+    $stmt->bindParam(':oldStatus', $oldStatus);
+    $stmt->bindParam(':newStatus', $newStatus);
+    $stmt->bindParam(':changedBy', $changedBy, PDO::PARAM_INT);
+    $stmt->execute();
 }
