@@ -15,7 +15,7 @@ function sanitize(mixed $data): string {
     if ($data === null) {
         return '';
     }
-    return trim(strip_tags((string)$data));
+    return trim((string)$data);
 }
 
 function csrf_token(): string {
@@ -82,6 +82,80 @@ function get_priority_badge_class(string $priority): string {
         'urgent' => 'bg-danger',
         default  => 'bg-light text-dark'
     };
+}
+
+function get_ticket_priorities(): array {
+    return [
+        'low' => 'Low',
+        'medium' => 'Medium',
+        'high' => 'High',
+        'urgent' => 'Urgent',
+    ];
+}
+
+function get_categories(PDO $pdo): array {
+    return $pdo->query("
+        select id, name
+        from categories
+        order by name
+    ")->fetchAll();
+}
+
+function validate_ticket_data(
+    string $requesterName,
+    string $requesterEmail,
+    string $subject,
+    mixed $categoryId,
+    string $priority,
+    string $description,
+    array $categories
+): array {
+    $errors = [];
+
+    if (empty($requesterName)) {
+        $errors['requester_name'] = 'Requester name is required.';
+    } elseif (mb_strlen($requesterName) > 100) {
+        $errors['requester_name'] = 'Requester name must not exceed 100 characters.';
+    }
+
+    if (empty($requesterEmail)) {
+        $errors['requester_email'] = 'Requester email is required.';
+    } elseif (strlen($requesterEmail) > 150) {
+        $errors['requester_email'] = 'Requester email must not exceed 150 characters.';
+    } elseif (!filter_var($requesterEmail, FILTER_VALIDATE_EMAIL)) {
+        $errors['requester_email'] = 'Invalid email format.';
+    }
+
+    if (empty($subject)) {
+        $errors['subject'] = 'Subject is required.';
+    } elseif (mb_strlen($subject) < 5) {
+        $errors['subject'] = 'Subject must be at least 5 characters long.';
+    } elseif (mb_strlen($subject) > 150) {
+        $errors['subject'] = 'Subject must not exceed 150 characters.';
+    }
+
+    $validatedCategoryId = filter_var(
+        $categoryId,
+        FILTER_VALIDATE_INT,
+        ['options' => ['min_range' => 1]]
+    );
+    $categoryIds = array_map('intval', array_column($categories, 'id'));
+
+    if ($validatedCategoryId === false || !in_array($validatedCategoryId, $categoryIds, true)) {
+        $errors['category_id'] = 'Please select a valid category.';
+    }
+
+    if (!array_key_exists($priority, get_ticket_priorities())) {
+        $errors['priority'] = 'Please select a valid priority.';
+    }
+
+    if (empty($description)) {
+        $errors['description'] = 'Description is required.';
+    } elseif (strlen($description) > 65535) {
+        $errors['description'] = 'Description must not exceed 65,535 bytes.';
+    }
+
+    return $errors;
 }
 
 function get_allowed_status_transitions(string $status): array {

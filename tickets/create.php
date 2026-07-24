@@ -15,19 +15,9 @@ $priority = '';
 
 $errors = [];
 
-$categories = $pdo->query("
-        select id, name
-        from categories
-        order by name
-        ")
-    ->fetchAll();
+$categories = get_categories($pdo);
 
-$priorities = [
-    'low' => 'Low',
-    'medium' => 'Medium',
-    'high' => 'High',
-    'urgent' => 'Urgent',
-];
+$priorities = get_ticket_priorities();
 
 if ($_SERVER['REQUEST_METHOD']==='POST') {
 
@@ -44,30 +34,15 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
     $requesterEmail = sanitize($_POST['requester_email']);
     $priority = sanitize($_POST['priority']);
 
-    if(empty($requesterName)) {
-        $errors['requester_name'] = "Requester name is required.";
-    }
-    if(empty($requesterEmail)) {
-        $errors['requester_email'] = "Requester email is required.";
-    }
-    elseif (!filter_var($requesterEmail, FILTER_VALIDATE_EMAIL)) {
-        $errors['requester_email'] = "Invalid email format.";
-    }
-    if(empty($subject)) {
-        $errors['subject'] = "Subject is required.";
-    }
-    elseif(strlen($subject) < 5) {
-        $errors['subject'] = "Subject must be at least 5 characters long.";
-    }
-    if(empty($categoryId)) {
-        $errors['category_id'] = "Please select a category.";
-    }
-    if(empty($priority)) {
-        $errors['priority'] = "Please select a priority.";
-    }
-    if(empty($description)) {
-        $errors['description'] = "Description is required.";
-    }
+    $errors = validate_ticket_data(
+        $requesterName,
+        $requesterEmail,
+        $subject,
+        $categoryId,
+        $priority,
+        $description,
+        $categories
+    );
 
     if (empty($errors)) {
         $ticketNumber = generate_ticket_no();
@@ -79,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         $stmt->bindParam(':requesterName', $requesterName);
         $stmt->bindParam(':requesterEmail', $requesterEmail);
         $stmt->bindParam(':subject', $subject);
-        $stmt->bindParam(':categoryId', $categoryId);
+        $stmt->bindValue(':categoryId', (int) $categoryId, PDO::PARAM_INT);
         $stmt->bindParam(':priority', $priority);
         $stmt->bindParam(':description', $description);
         $stmt->bindParam(':createdBy', $_SESSION['user_id'], PDO::PARAM_INT);
