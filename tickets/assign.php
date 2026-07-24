@@ -145,123 +145,77 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php require_once '../includes/header.php'; ?>
 
 <div class="container mt-4">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <?php if ($message = flash_success()): ?>
+            <div class="alert alert-success alert-dismissible fade show d-flex align-items-center shadow-sm" role="alert">
+                <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+                <div><?= escape($message) ?></div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <?php endif; ?>
 
-            <?php if ($message = flash_success()): ?>
-                <div class="alert alert-success">
-                    <?= escape($message) ?>
-                </div>
-            <?php endif; ?>
+        <?php if ($message = flash_error()): ?>
+            <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center shadow-sm" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+                <div><?= escape($message) ?></div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <?php endif; ?>
 
-            <?php if ($message = flash_error()): ?>
-                <div class="alert alert-danger">
-                    <?= escape($message) ?>
-                </div>
-            <?php endif; ?>
-
-            <div class="card">
-
-                <div class="card-header">
-                    <h3>Assign Ticket</h3>
-                </div>
-
-                <div class="card-body">
-
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">
-                            Ticket Number
-                        </label>
-
-                        <div>
-                            <?= escape($ticket['ticket_no']) ?>
-                        </div>
-                    </div>
-
-                    <div class="mb-4">
-                        <label class="form-label fw-bold">
-                            Subject
-                        </label>
-
-                        <div>
-                            <?= escape($ticket['subject']) ?>
-                        </div>
-                    </div>
-
-                    <form method="POST">
-
-                        <input
-                            type="hidden"
-                            name="csrf_token"
-                            value="<?= csrf_token() ?>"
-                        >
-
-                        <div class="mb-3">
-
-                            <label
-                                for="agent_id"
-                                class="form-label"
-                            >
-                                Support Agent
-                            </label>
-
-                            <select
-                                id="agent_id"
-                                name="agent_id"
-                                class="form-select <?= isset($errors['agent_id']) ? 'is-invalid' : '' ?>"
-                                required
-                            >
-                                <option value="">
-                                    Select Agent
-                                </option>
-
-                                <?php foreach ($users as $user): ?>
-
-                                    <option
-                                        value="<?= escape($user['id']) ?>"
-                                        <?= $agentId == $user['id'] ? 'selected' : '' ?>
-                                    >
-                                        <?= escape($user['name']) ?>
-                                    </option>
-
-                                <?php endforeach; ?>
-
-                            </select>
-
-                            <?php if (isset($errors['agent_id'])): ?>
-                                <div class="invalid-feedback">
-                                    <?= escape($errors['agent_id']) ?>
-                                </div>
-                            <?php endif; ?>
-
-                        </div>
-
-                        <div class="d-flex justify-content-between">
-
-                            <a
-                                href="view.php?id=<?= escape($ticket['id']) ?>"
-                                class="btn btn-secondary"
-                            >
-                                Cancel
-                            </a>
-
-                            <button
-                                type="submit"
-                                class="btn btn-primary"
-                            >
-                                Assign Ticket
-                            </button>
-
-                        </div>
-
-                    </form>
-
-                </div>
-
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
+                <h3 class="mb-0 fw-bold d-flex align-items-center">
+                    <i class="bi bi-person-plus text-primary me-2"></i> Assign Ticket
+                </h3>
             </div>
 
+            <div class="card-body p-4">
+                <div class="p-3 bg-light rounded-3 border mb-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold text-muted small text-uppercase mb-1">Ticket Number</label>
+                            <div class="fw-medium text-primary">#<?= escape($ticket['ticket_no']) ?></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold text-muted small text-uppercase mb-1">Subject</label>
+                            <div class="fw-medium text-dark"><?= escape($ticket['subject']) ?></div>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
+
+                    <div class="mb-4">
+                        <label for="agent_id" class="form-label fw-semibold">Support Agent</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-person-badge"></i></span>
+                            <select id="agent_id" name="agent_id" class="form-select <?= isset($errors['agent_id']) ? 'is-invalid' : '' ?>" required>
+                                <option value="">Select Agent</option>
+                                <?php foreach ($users as $user): ?>
+                                    <option value="<?= escape($user['id']) ?>" <?= $agentId == $user['id'] ? 'selected' : '' ?>>
+                                        <?= escape($user['name']) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                            <?php if (isset($errors['agent_id'])): ?>
+                                <div class="invalid-feedback"><?= escape($errors['agent_id']) ?></div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="view.php?id=<?= escape($ticket['id']) ?>" class="btn btn-light fw-semibold">Cancel</a>
+                        <button type="submit" class="btn btn-primary fw-semibold shadow-sm">
+                            <i class="bi bi-check2-circle me-1"></i> Assign Ticket
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
+</div>
 </div>
 
 <?php require_once '../includes/footer.php'; ?>
