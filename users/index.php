@@ -6,7 +6,16 @@ require_once '../includes/auth.php';
 
 requireAdmin();
 
-$stmt = $pdo->query("
+$limit = 15;
+$page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT) ?: 1;
+$page = max(1, $page);
+$offset = ($page - 1) * $limit;
+
+$totalRecords = (int) $pdo->query("SELECT COUNT(*) FROM users")->fetchColumn();
+$totalPages = ceil($totalRecords / $limit);
+$totalPages = max(1, $totalPages);
+
+$stmt = $pdo->prepare("
     SELECT
         id,
         name,
@@ -16,7 +25,11 @@ $stmt = $pdo->query("
         created_at
     FROM users
     ORDER BY name
+    LIMIT :limit OFFSET :offset
 ");
+$stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+$stmt->execute();
 
 $users = $stmt->fetchAll();
 
@@ -162,6 +175,24 @@ $users = $stmt->fetchAll();
         </table>
 
     </div>
+
+    <?php if ($totalPages > 1): ?>
+        <nav aria-label="Users pagination" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
+                    <a class="page-link" href="?page=<?= $page - 1 ?>">Previous</a>
+                </li>
+                <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+                    <li class="page-item <?= $page === $i ? 'active' : '' ?>">
+                        <a class="page-link" href="?page=<?= $i ?>"><?= $i ?></a>
+                    </li>
+                <?php endfor; ?>
+                <li class="page-item <?= $page >= $totalPages ? 'disabled' : '' ?>">
+                    <a class="page-link" href="?page=<?= $page + 1 ?>">Next</a>
+                </li>
+            </ul>
+        </nav>
+    <?php endif; ?>
 
 </div>
 
