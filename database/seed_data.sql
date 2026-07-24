@@ -3,7 +3,7 @@
 -- Target Database: MySQL 8.4
 -- Generates: 3 admins, 10 agents, 100 tickets
 --
--- Assumes the schema from database/database.sql has already been created.
+-- Assumes the schema from database/helpdesk.sql has already been created.
 -- This script clears existing users/tickets/responses/status-log data and
 -- replaces it with a larger seeded dataset for testing and demos.
 --
@@ -101,7 +101,7 @@ SELECT
 FROM seq;
 
 -- -----------------------------------------------------------------------------
--- 4. Status log: one initial "open" entry per ticket for audit consistency
+-- 4. Status log: complete lifecycle history ending at each ticket's final status
 -- -----------------------------------------------------------------------------
 INSERT INTO `ticket_status_log` (`ticket_id`, `old_status`, `new_status`, `changed_by`)
 SELECT
@@ -111,6 +111,51 @@ SELECT
     `created_by`
 FROM `tickets`;
 
+INSERT INTO `ticket_status_log` (`ticket_id`, `old_status`, `new_status`, `changed_by`)
+SELECT
+    `id`,
+    'open',
+    'assigned',
+    `created_by`
+FROM `tickets`
+WHERE `status` IN ('assigned', 'in_progress', 'resolved', 'closed', 'reopened');
+
+INSERT INTO `ticket_status_log` (`ticket_id`, `old_status`, `new_status`, `changed_by`)
+SELECT
+    `id`,
+    'assigned',
+    'in_progress',
+    `assigned_to`
+FROM `tickets`
+WHERE `status` IN ('in_progress', 'resolved', 'closed', 'reopened');
+
+INSERT INTO `ticket_status_log` (`ticket_id`, `old_status`, `new_status`, `changed_by`)
+SELECT
+    `id`,
+    'in_progress',
+    'resolved',
+    `assigned_to`
+FROM `tickets`
+WHERE `status` IN ('resolved', 'closed', 'reopened');
+
+INSERT INTO `ticket_status_log` (`ticket_id`, `old_status`, `new_status`, `changed_by`)
+SELECT
+    `id`,
+    'resolved',
+    'closed',
+    `assigned_to`
+FROM `tickets`
+WHERE `status` = 'closed';
+
+INSERT INTO `ticket_status_log` (`ticket_id`, `old_status`, `new_status`, `changed_by`)
+SELECT
+    `id`,
+    'resolved',
+    'reopened',
+    `assigned_to`
+FROM `tickets`
+WHERE `status` = 'reopened';
+
 -- -----------------------------------------------------------------------------
--- Done. Result: 3 admins, 10 agents, 100 tickets, 100 status-log entries.
+-- Done. Result: 3 admins, 10 agents, 100 tickets, 338 status-log entries.
 -- =============================================================================

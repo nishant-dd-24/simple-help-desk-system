@@ -2,6 +2,8 @@
 
 This reflects the data produced by `seed_data.sql`: 3 admins, 10 agents, and 100 tickets.
 
+Each seeded ticket also receives a status-log history that starts at `open`, follows valid transitions, and ends at the ticket's displayed status.
+
 ## Users
 
 ### Admins
