@@ -20,6 +20,24 @@ if (!$isAdmin) {
     $params[':createdUserId'] = $userId;
 }
 
+$limit = 15;
+$page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT) ?: 1;
+$page = max(1, $page);
+$offset = ($page - 1) * $limit;
+
+$countStmt = $pdo->prepare("
+    SELECT COUNT(*) 
+    FROM tickets t 
+    {$whereClause}
+");
+foreach ($params as $param => $value) {
+    $countStmt->bindValue($param, $value, PDO::PARAM_INT);
+}
+$countStmt->execute();
+$totalRecords = (int) $countStmt->fetchColumn();
+$totalPages = ceil($totalRecords / $limit);
+$totalPages = max(1, $totalPages);
+
 $stmt = $pdo->prepare("
     SELECT
         t.id,
@@ -36,11 +54,14 @@ $stmt = $pdo->prepare("
         ON c.id = t.category_id
     {$whereClause}
     ORDER BY t.created_at DESC
+    LIMIT :limit OFFSET :offset
 ");
 
 foreach ($params as $param => $value) {
-    $stmt->bindParam($param, $value, PDO::PARAM_INT);
+    $stmt->bindValue($param, $value, PDO::PARAM_INT);
 }
+$stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 
 $stmt->execute();
 
@@ -171,6 +192,24 @@ $tickets = $stmt->fetchAll();
         </table>
 
     </div>
+
+    <?php if ($totalPages > 1): ?>
+        <nav aria-label="Tickets pagination" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
+                    <a class="page-link" href="?page=<?= $page - 1 ?>">Previous</a>
+                </li>
+                <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+                    <li class="page-item <?= $page === $i ? 'active' : '' ?>">
+                        <a class="page-link" href="?page=<?= $i ?>"><?= $i ?></a>
+                    </li>
+                <?php endfor; ?>
+                <li class="page-item <?= $page >= $totalPages ? 'disabled' : '' ?>">
+                    <a class="page-link" href="?page=<?= $page + 1 ?>">Next</a>
+                </li>
+            </ul>
+        </nav>
+    <?php endif; ?>
 </div>
 
 <?php require_once '../includes/footer.php'; ?>
