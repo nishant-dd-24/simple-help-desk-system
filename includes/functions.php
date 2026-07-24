@@ -270,3 +270,82 @@ function update_ticket_status(
     $stmt->bindParam(':changedBy', $changedBy, PDO::PARAM_INT);
     $stmt->execute();
 }
+
+function get_ticket_stats(PDO $pdo, int $userId, bool $isAdmin): array {
+    $whereClause = '';
+    $params = [];
+    if (!$isAdmin) {
+        $whereClause = 'WHERE assigned_to = :assignedUserId OR created_by = :createdUserId';
+        $params[':assignedUserId'] = $userId;
+        $params[':createdUserId'] = $userId;
+    }
+    $stmt = $pdo->prepare("SELECT status, COUNT(*) AS total FROM tickets {$whereClause} GROUP BY status");
+    foreach ($params as $param => $value) {
+        $stmt->bindValue($param, $value, PDO::PARAM_INT);
+    }
+    $stmt->execute();
+    $statusCounts = array_fill_keys(['open', 'assigned', 'in_progress', 'resolved', 'closed', 'reopened'], 0);
+    while ($row = $stmt->fetch()) {
+        $statusCounts[$row['status']] = (int) $row['total'];
+    }
+    return $statusCounts;
+}
+
+function get_recent_tickets(PDO $pdo, int $userId, bool $isAdmin, int $limit = 5): array {
+    $whereClause = '';
+    $params = [];
+    if (!$isAdmin) {
+        $whereClause = 'WHERE assigned_to = :assignedUserId OR created_by = :createdUserId';
+        $params[':assignedUserId'] = $userId;
+        $params[':createdUserId'] = $userId;
+    }
+    $stmt = $pdo->prepare("
+        SELECT id, ticket_no, subject, status, priority, created_at
+        FROM tickets
+        {$whereClause}
+        ORDER BY created_at DESC
+        LIMIT :limit
+    ");
+    foreach ($params as $param => $value) {
+        $stmt->bindValue($param, $value, PDO::PARAM_INT);
+    }
+    $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+    $stmt->execute();
+    return $stmt->fetchAll();
+}
+
+function get_ticket_by_id(PDO $pdo, int $id) {
+    $stmt = $pdo->prepare("
+        select 
+            t.*,
+            c.name as category_name,
+            assigned.name as assigned_to_name,
+            created.name as created_by_name
+        from tickets t
+        inner join categories c on c.id = t.category_id
+        inner join users created on created.id = t.created_by
+        left join users assigned on assigned.id = t.assigned_to
+        where t.id = :id
+    ");
+    $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+    $stmt->execute();
+    return $stmt->fetch();
+}
+
+function get_ticket_responses(PDO $pdo, int $ticketId): array {
+    $stmt = $pdo->prepare("
+        SELECT
+            r.id,
+            r.message,
+            r.created_at,
+            u.name
+        FROM responses r
+        INNER JOIN users u
+            ON u.id = r.user_id
+        WHERE r.ticket_id = :ticket_id
+        ORDER BY r.created_at
+    ");
+    $stmt->bindValue(':ticket_id', $ticketId, PDO::PARAM_INT);
+    $stmt->execute();
+    return $stmt->fetchAll();
+}

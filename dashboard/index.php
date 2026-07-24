@@ -10,76 +10,16 @@ $isAdmin = $_SESSION['user_role'] === 'admin';
 
 $userId = $_SESSION['user_id'];
 
-$whereClause = '';
-$params = [];
-
-if (!$isAdmin) {
-    $whereClause = 'WHERE assigned_to = :assignedUserId OR created_by = :createdUserId';
-    $params[':assignedUserId'] = $userId;
-    $params[':createdUserId'] = $userId;
-}
-
-$stmt = $pdo->prepare("
-    SELECT
-        status,
-        COUNT(*) AS total
-    FROM tickets
-    {$whereClause}
-    GROUP BY status
-");
-
-foreach ($params as $param => $value) {
-    $stmt->bindValue($param, $value, PDO::PARAM_INT);
-}
-
-$stmt->execute();
-
-$statusCounts = array_fill_keys([
-        'open',
-        'assigned',
-        'in_progress',
-        'resolved',
-        'closed',
-        'reopened'
-], 0);
-
-while ($row = $stmt->fetch()) {
-    $statusCounts[$row['status']] = (int) $row['total'];
-}
+$statusCounts = get_ticket_stats($pdo, $userId, $isAdmin);
 
 $openTickets = $statusCounts['open'];
-
 $assignedTickets = $statusCounts['assigned'];
-
 $inProgressTickets = $statusCounts['in_progress'];
-
 $resolvedTickets = $statusCounts['resolved'];
-
 $closedTickets = $statusCounts['closed'];
-
 $totalTickets = array_sum($statusCounts);
 
-$stmt = $pdo->prepare("
-    SELECT
-        id,
-        ticket_no,
-        subject,
-        status,
-        priority,
-        created_at
-    FROM tickets
-    {$whereClause}
-    ORDER BY created_at DESC
-    LIMIT 5
-");
-
-foreach ($params as $param => $value) {
-    $stmt->bindValue($param, $value, PDO::PARAM_INT);
-}
-
-$stmt->execute();
-
-$recentTickets = $stmt->fetchAll();
+$recentTickets = get_recent_tickets($pdo, $userId, $isAdmin, 5);
 
 ?>
 

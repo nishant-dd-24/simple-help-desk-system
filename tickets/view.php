@@ -14,22 +14,7 @@ if (!$id || $id < 1) {
     exit();
 }
 
-$stmt = $pdo->prepare("
-    select 
-        t.*,
-        c.name as category_name,
-        assigned.name as assigned_to_name,
-        created.name as created_by_name
-    from tickets t
-    inner join categories c on c.id = t.category_id
-    inner join users created on created.id = t.created_by
-    left join users assigned on assigned.id = t.assigned_to
-    where t.id = :id
-");
-
-$stmt->bindParam(':id', $id);
-$stmt->execute();
-$ticket = $stmt->fetch();
+$ticket = get_ticket_by_id($pdo, $id);
 
 if (!$ticket) {
     flash_error("Ticket not found.");
@@ -45,22 +30,7 @@ if (
     header("Location: index.php");
     exit();
 }
-$responseStmt = $pdo->prepare("
-    SELECT
-        r.id,
-        r.message,
-        r.created_at,
-        u.name
-    FROM responses r
-    INNER JOIN users u
-        ON u.id = r.user_id
-    WHERE r.ticket_id = :ticket_id
-    ORDER BY r.created_at
-");
-
-$responseStmt->bindParam(':ticket_id', $id);
-$responseStmt->execute();
-$responses = $responseStmt->fetchAll();
+$responses = get_ticket_responses($pdo, $id);
 
 $responseMessage = '';
 
