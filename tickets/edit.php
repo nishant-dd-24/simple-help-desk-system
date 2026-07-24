@@ -127,29 +127,27 @@ require_once '../includes/header.php';
 
 ?>
 
-<div class="container mt-4">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-
-            <div class="card">
-                <div class="card-header">
-                    <h3>Edit Ticket</h3>
-                </div>
-
-                <div class="card-body">
-
-                    <form method="POST">
-                        <?php require '../includes/ticket_form.php'; ?>
-
-                        <button type="submit" class="btn btn-primary">
-                            Update Ticket
-                        </button>
-
-                    </form>
-
-                </div>
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
+                <h3 class="mb-0 fw-bold d-flex align-items-center">
+                    <i class="bi bi-pencil-square text-primary me-2"></i> Edit Ticket
+                </h3>
             </div>
 
+            <div class="card-body p-4">
+                <form method="POST">
+                    <?php require '../includes/ticket_form.php'; ?>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="view.php?id=<?= escape($id) ?>" class="btn btn-light fw-semibold">Cancel</a>
+                        <button type="submit" class="btn btn-primary fw-semibold shadow-sm">
+                            <i class="bi bi-save me-1"></i> Update Ticket
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 </div>

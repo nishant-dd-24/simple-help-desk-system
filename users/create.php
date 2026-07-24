@@ -106,64 +106,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <?php require_once '../includes/header.php'; ?>
 
-<div class="container mt-4">
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0 fw-bold tracking-tight">Create User</h2>
+            <a href="index.php" class="btn btn-outline-secondary btn-sm fw-semibold shadow-sm">
+                <i class="bi bi-arrow-left"></i> Back to Users
+            </a>
+        </div>
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+        <?php if ($message = flash_success()): ?>
+            <div class="alert alert-success alert-dismissible fade show d-flex align-items-center shadow-sm" role="alert">
+                <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+                <div><?= escape($message) ?></div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <?php endif; ?>
 
-        <h2>Create User</h2>
+        <?php if ($message = flash_error()): ?>
+            <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center shadow-sm" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+                <div><?= escape($message) ?></div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <?php endif; ?>
 
-        <a href="index.php" class="btn btn-secondary">
-            Back
-        </a>
-
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-body p-4">
+                <form method="POST">
+                    <?php require '../includes/user_form.php'; ?>
+                    
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="index.php" class="btn btn-light fw-semibold">Cancel</a>
+                        <button type="submit" class="btn btn-primary fw-semibold shadow-sm">
+                            <i class="bi bi-check2-circle me-1"></i> Create User
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
-
-    <?php if ($message = flash_success()): ?>
-
-        <div class="alert alert-success">
-
-            <?= escape($message) ?>
-
-        </div>
-
-    <?php endif; ?>
-
-    <?php if ($message = flash_error()): ?>
-
-        <div class="alert alert-danger">
-
-            <?= escape($message) ?>
-
-        </div>
-
-    <?php endif; ?>
-
-    <div class="card">
-
-        <div class="card-body">
-
-            <form method="POST">
-
-                <?php require '../includes/user_form.php'; ?>
-
-                <div>
-
-                    <button type="submit" class="btn btn-primary">
-                        Create User
-                    </button>
-
-                    <a href="index.php" class="btn btn-secondary">
-                        Cancel
-                    </a>
-
-                </div>
-
-            </form>
-
-        </div>
-
-    </div>
-
 </div>
 
 <?php require_once '../includes/footer.php'; ?>
