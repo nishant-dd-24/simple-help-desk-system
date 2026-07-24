@@ -77,6 +77,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($responseMessage)) {
         $errors['message'] = 'Response is required.';
+    } elseif (strlen($responseMessage) > 65535) {
+        $errors['message'] = 'Response must not exceed 65,535 bytes.';
     }
 
     if (empty($errors)) {
