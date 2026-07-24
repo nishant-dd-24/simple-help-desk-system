@@ -100,236 +100,172 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php require_once '../includes/header.php'; ?>
 
 <div class="container mt-4">
-    <?php if ($message = flash_success()): ?>
-        <div class="alert alert-success">
-            <?= escape($message) ?>
-        </div>
-    <?php endif; ?>
-
-    <?php if ($message = flash_error()): ?>
-        <div class="alert alert-danger">
-            <?= escape($message) ?>
-        </div>
-    <?php endif; ?>
-
-    <div class="d-flex justify-content-between align-items-center mb-4">
-
-        <h2>View Ticket</h2>
-        <div>
-            <a href="edit.php?id=<?= escape($ticket['id']) ?>" class="btn btn-primary">
-                Edit
-            </a>
-
-            <?php if ($_SESSION['user_role'] === 'admin' && $ticket['status'] !== 'closed'): ?>
-                <a
-                        href="assign.php?id=<?= escape($ticket['id']) ?>"
-                        class="btn btn-success"
-                >
-                    <?= $ticket['assigned_to'] ? 'Reassign' : 'Assign' ?>
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-4">
+            <h2 class="mb-0 fw-bold tracking-tight">Ticket Details</h2>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="edit.php?id=<?= escape($ticket['id']) ?>" class="btn btn-outline-primary btn-sm fw-semibold shadow-sm">
+                    <i class="bi bi-pencil me-1"></i> Edit
                 </a>
-            <?php endif; ?>
 
-            <?php if (!empty(get_allowed_status_transitions($ticket['status']))): ?>
-                <a
-                        href="update_status.php?id=<?= escape($ticket['id']) ?>"
-                        class="btn btn-warning"
-                >
-                    Update Status
+                <?php if ($_SESSION['user_role'] === 'admin' && $ticket['status'] !== 'closed'): ?>
+                    <a href="assign.php?id=<?= escape($ticket['id']) ?>" class="btn btn-outline-success btn-sm fw-semibold shadow-sm">
+                        <i class="bi bi-person-plus me-1"></i> <?= $ticket['assigned_to'] ? 'Reassign' : 'Assign' ?>
+                    </a>
+                <?php endif; ?>
+
+                <?php if (!empty(get_allowed_status_transitions($ticket['status']))): ?>
+                    <a href="update_status.php?id=<?= escape($ticket['id']) ?>" class="btn btn-outline-warning btn-sm fw-semibold shadow-sm">
+                        <i class="bi bi-arrow-left-right me-1"></i> Update Status
+                    </a>
+                <?php endif; ?>
+
+                <a href="index.php" class="btn btn-outline-secondary btn-sm fw-semibold shadow-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back
                 </a>
-            <?php endif; ?>
-
-            <a href="index.php" class="btn btn-secondary">
-                Back
-            </a>
+            </div>
         </div>
 
-    </div>
-
-    <div class="card">
-
-        <div class="card-header">
-            <h5 class="mb-0">
-                <?= escape($ticket['ticket_no']) ?>
-            </h5>
-        </div>
-
-        <div class="card-body">
-            <div class="row mb-3">
-                <div class="col-md-3 fw-bold">Subject</div>
-                <div class="col-md-9">
-                    <?= escape($ticket['subject']) ?>
-                </div>
+        <?php if ($message = flash_success()): ?>
+            <div class="alert alert-success alert-dismissible fade show d-flex align-items-center shadow-sm" role="alert">
+                <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+                <div><?= escape($message) ?></div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
+        <?php endif; ?>
 
-            <div class="row mb-3">
-                <div class="col-md-3 fw-bold">Requester</div>
-                <div class="col-md-9">
-                    <?= escape($ticket['requester_name']) ?>
-                </div>
+        <?php if ($message = flash_error()): ?>
+            <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center shadow-sm" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+                <div><?= escape($message) ?></div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
+        <?php endif; ?>
 
-            <div class="row mb-3">
-                <div class="col-md-3 fw-bold">Email</div>
-                <div class="col-md-9">
-                    <?= escape($ticket['requester_email']) ?>
-                </div>
-            </div>
-
-            <div class="row mb-3">
-                <div class="col-md-3 fw-bold">Category</div>
-                <div class="col-md-9">
-                    <?= escape($ticket['category_name']) ?>
-                </div>
-            </div>
-
-            <div class="row mb-3">
-                <div class="col-md-3 fw-bold">Priority</div>
-
-                <div class="col-md-9">
-                    <span class="badge <?= get_priority_badge_class($ticket['priority']) ?>">
-                        <?= escape(ucfirst($ticket['priority'])) ?>
-                    </span>
-                </div>
-            </div>
-
-            <div class="row mb-3">
-                <div class="col-md-3 fw-bold">Status</div>
-
-                <div class="col-md-9">
-                    <span class="badge <?= get_status_badge_class($ticket['status']) ?>">
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+            <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
+                <div class="d-flex align-items-center justify-content-between">
+                    <h5 class="mb-0 fw-bold d-flex align-items-center text-primary fs-4">
+                        <i class="bi bi-ticket-detailed me-2"></i> #<?= escape($ticket['ticket_no']) ?>
+                    </h5>
+                    <span class="badge <?= get_status_badge_class($ticket['status']) ?> rounded-pill px-3 py-2">
                         <?= escape(ucwords(str_replace('_', ' ', $ticket['status']))) ?>
                     </span>
                 </div>
             </div>
 
-            <div class="row mb-3">
-                <div class="col-md-3 fw-bold">Created By</div>
+            <div class="card-body p-4">
+                <h4 class="fw-bold mb-4 pb-3 border-bottom"><?= escape($ticket['subject']) ?></h4>
 
-                <div class="col-md-9">
-                    <?= escape($ticket['created_by_name']) ?>
-                </div>
-            </div>
-
-            <div class="row mb-3">
-                <div class="col-md-3 fw-bold">Assigned To</div>
-
-                <div class="col-md-9">
-                    <?= $ticket['assigned_to_name']
-                        ? escape($ticket['assigned_to_name'])
-                        : 'Unassigned' ?>
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="col-md-3 fw-bold">Description</div>
-
-                <div class="col-md-9">
-                    <?= nl2br(escape($ticket['description'])) ?>
-                </div>
-            </div>
-
-        </div>
-
-    </div>
-
-    <div class="card mt-4">
-
-        <div class="card-header">
-            <h5 class="mb-0">
-                Responses
-            </h5>
-        </div>
-
-        <div class="card-body">
-            <?php if (empty($responses)): ?>
-
-                <p class="text-muted mb-0">
-                    No responses yet.
-                </p>
-
-            <?php else: ?>
-                <?php foreach ($responses as $response): ?>
-
-                    <div class="border rounded p-3 mb-3">
-
-                        <div class="d-flex justify-content-between">
-
-                            <strong>
-                                <?= escape($response['name']) ?>
-                            </strong>
-
-                            <small class="text-muted">
-                                <?= escape($response['created_at']) ?>
-                            </small>
-
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded-3 border h-100">
+                            <h6 class="fw-bold text-muted text-uppercase small mb-3">Requester Information</h6>
+                            <div class="d-flex align-items-start mb-2">
+                                <i class="bi bi-person text-secondary me-2 mt-1"></i>
+                                <div>
+                                    <div class="fw-semibold"><?= escape($ticket['requester_name']) ?></div>
+                                    <div class="text-muted small"><?= escape($ticket['requester_email']) ?></div>
+                                </div>
+                            </div>
                         </div>
-
-                        <hr>
-
-                        <p class="mb-0">
-                            <?= nl2br(escape($response['message'])) ?>
-                        </p>
-
                     </div>
-
-                <?php endforeach; ?>
-            <?php endif; ?>
-
-        </div>
-
-    </div>
-
-    <?php if ($ticket['status'] !== 'closed'): ?>
-    <div class="card mt-4">
-
-        <div class="card-header">
-            <h5 class="mb-0">
-                Add Response
-            </h5>
-        </div>
-
-        <div class="card-body">
-
-            <form method="POST">
-
-                <div class="mb-3">
-                    <input
-                            type="hidden"
-                            name="csrf_token"
-                            value="<?= csrf_token() ?>"
-                    >
-
-                    <label for="message" class="form-label">
-                        Response
-                    </label>
-
-                    <textarea
-                            class="form-control <?= isset($errors['message']) ? 'is-invalid' : '' ?>"
-                            id="message"
-                            name="message"
-                            rows="5"
-                            required
-                    ><?= escape($responseMessage) ?></textarea>
-
-                    <?php if (isset($errors['message'])): ?>
-                        <div class="invalid-feedback">
-                            <?= escape($errors['message']) ?>
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded-3 border h-100">
+                            <h6 class="fw-bold text-muted text-uppercase small mb-3">Ticket Details</h6>
+                            <div class="row g-2 small">
+                                <div class="col-5 fw-semibold text-muted">Category:</div>
+                                <div class="col-7 fw-medium"><?= escape($ticket['category_name']) ?></div>
+                                
+                                <div class="col-5 fw-semibold text-muted">Priority:</div>
+                                <div class="col-7">
+                                    <span class="badge <?= get_priority_badge_class($ticket['priority']) ?> rounded-pill">
+                                        <?= escape(ucfirst($ticket['priority'])) ?>
+                                    </span>
+                                </div>
+                                
+                                <div class="col-5 fw-semibold text-muted">Created By:</div>
+                                <div class="col-7 fw-medium"><?= escape($ticket['created_by_name']) ?></div>
+                                
+                                <div class="col-5 fw-semibold text-muted">Assigned To:</div>
+                                <div class="col-7 fw-medium text-primary">
+                                    <?= $ticket['assigned_to_name'] ? escape($ticket['assigned_to_name']) : '<span class="text-muted fst-italic">Unassigned</span>' ?>
+                                </div>
+                            </div>
                         </div>
-                    <?php endif; ?>
-
+                    </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary">
-                    Add Response
-                </button>
-
-            </form>
-
+                <h6 class="fw-bold text-muted text-uppercase small mb-2">Description</h6>
+                <div class="p-4 bg-light rounded-3 border">
+                    <p class="mb-0" style="white-space: pre-wrap; font-size: 0.95rem;"><?= escape($ticket['description']) ?></p>
+                </div>
+            </div>
         </div>
 
-    </div>
-    <?php endif; ?>
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+            <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
+                <h5 class="mb-0 fw-bold d-flex align-items-center">
+                    <i class="bi bi-chat-square-text text-primary me-2"></i> Responses
+                </h5>
+            </div>
 
+            <div class="card-body p-4">
+                <?php if (empty($responses)): ?>
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-chat-square-dotted fs-1 d-block mb-3 opacity-50"></i>
+                        <p class="mb-0 fw-medium">No responses yet.</p>
+                    </div>
+                <?php else: ?>
+                    <div class="vstack gap-3">
+                        <?php foreach ($responses as $response): ?>
+                            <div class="p-3 bg-light rounded-3 border">
+                                <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                                    <div class="fw-bold text-dark d-flex align-items-center">
+                                        <i class="bi bi-person-circle text-secondary me-2"></i>
+                                        <?= escape($response['name']) ?>
+                                    </div>
+                                    <div class="text-muted small">
+                                        <i class="bi bi-clock me-1"></i><?= escape(date('M j, Y g:i A', strtotime($response['created_at']))) ?>
+                                    </div>
+                                </div>
+                                <p class="mb-0 text-dark" style="white-space: pre-wrap; font-size: 0.95rem;"><?= escape($response['message']) ?></p>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <?php if ($ticket['status'] !== 'closed'): ?>
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+            <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
+                <h5 class="mb-0 fw-bold d-flex align-items-center">
+                    <i class="bi bi-reply text-primary me-2"></i> Add Response
+                </h5>
+            </div>
+
+            <div class="card-body p-4">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
+                    <div class="mb-3">
+                        <label for="message" class="form-label visually-hidden">Response</label>
+                        <textarea class="form-control bg-light <?= isset($errors['message']) ? 'is-invalid' : '' ?>" id="message" name="message" rows="4" placeholder="Type your response here..." required><?= escape($responseMessage) ?></textarea>
+                        <?php if (isset($errors['message'])): ?>
+                            <div class="invalid-feedback"><?= escape($errors['message']) ?></div>
+                        <?php endif; ?>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary fw-semibold shadow-sm px-4">
+                            <i class="bi bi-send me-1"></i> Post Response
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <?php endif; ?>
+    </div>
 </div>
 
 <?php require_once '../includes/footer.php'; ?>
