@@ -84,7 +84,32 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         $stmt->bindParam(':description', $description);
         $stmt->bindParam(':createdBy', $_SESSION['user_id'], PDO::PARAM_INT);
         try {
+            $pdo->beginTransaction();
+
             $stmt->execute();
+
+            $ticketId = (int) $pdo->lastInsertId();
+
+            $statusLogStmt = $pdo->prepare("
+                insert into ticket_status_log (
+                    ticket_id,
+                    old_status,
+                    new_status,
+                    changed_by
+                )
+                values (
+                    :ticketId,
+                    null,
+                    'open',
+                    :changedBy
+                )
+            ");
+
+            $statusLogStmt->bindParam(':ticketId', $ticketId, PDO::PARAM_INT);
+            $statusLogStmt->bindParam(':changedBy', $_SESSION['user_id'], PDO::PARAM_INT);
+            $statusLogStmt->execute();
+
+            $pdo->commit();
 
             flash_success('Ticket has been created.');
 
@@ -92,6 +117,10 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
             exit();
 
         } catch (PDOException $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
             error_log($e->getMessage());
             flash_error('Unable to create ticket.');
         }
@@ -277,4 +306,3 @@ require_once '../includes/header.php';
 </div>
 
 <?php require_once '../includes/footer.php'; ?>
-
