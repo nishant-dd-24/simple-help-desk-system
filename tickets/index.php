@@ -11,13 +11,30 @@ $isAdmin = $_SESSION['user_role'] === 'admin';
 $userId = $_SESSION['user_id'];
 
 $whereClause = '';
-
 $params = [];
+$conditions = [];
 
 if (!$isAdmin) {
-    $whereClause = 'WHERE t.assigned_to = :assignedUserId OR t.created_by = :createdUserId';
+    $conditions[] = '(t.assigned_to = :assignedUserId OR t.created_by = :createdUserId)';
     $params[':assignedUserId'] = $userId;
     $params[':createdUserId'] = $userId;
+}
+
+$statusFilter = isset($_GET['status']) ? sanitize($_GET['status']) : '';
+$priorityFilter = isset($_GET['priority']) ? sanitize($_GET['priority']) : '';
+
+if ($statusFilter !== '') {
+    $conditions[] = 't.status = :statusFilter';
+    $params[':statusFilter'] = $statusFilter;
+}
+
+if ($priorityFilter !== '') {
+    $conditions[] = 't.priority = :priorityFilter';
+    $params[':priorityFilter'] = $priorityFilter;
+}
+
+if (!empty($conditions)) {
+    $whereClause = 'WHERE ' . implode(' AND ', $conditions);
 }
 
 $limit = 15;
@@ -94,6 +111,41 @@ $tickets = $stmt->fetchAll();
             <?= escape($message) ?>
         </div>
     <?php endif; ?>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label for="status" class="form-label">Status</label>
+                    <select id="status" name="status" class="form-select">
+                        <option value="">All Statuses</option>
+                        <option value="open" <?= $statusFilter === 'open' ? 'selected' : '' ?>>Open</option>
+                        <option value="assigned" <?= $statusFilter === 'assigned' ? 'selected' : '' ?>>Assigned</option>
+                        <option value="in_progress" <?= $statusFilter === 'in_progress' ? 'selected' : '' ?>>In Progress</option>
+                        <option value="resolved" <?= $statusFilter === 'resolved' ? 'selected' : '' ?>>Resolved</option>
+                        <option value="closed" <?= $statusFilter === 'closed' ? 'selected' : '' ?>>Closed</option>
+                        <option value="reopened" <?= $statusFilter === 'reopened' ? 'selected' : '' ?>>Reopened</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="priority" class="form-label">Priority</label>
+                    <select id="priority" name="priority" class="form-select">
+                        <option value="">All Priorities</option>
+                        <option value="low" <?= $priorityFilter === 'low' ? 'selected' : '' ?>>Low</option>
+                        <option value="medium" <?= $priorityFilter === 'medium' ? 'selected' : '' ?>>Medium</option>
+                        <option value="high" <?= $priorityFilter === 'high' ? 'selected' : '' ?>>High</option>
+                        <option value="urgent" <?= $priorityFilter === 'urgent' ? 'selected' : '' ?>>Urgent</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-secondary w-100">Filter</button>
+                </div>
+                <div class="col-md-2">
+                    <a href="index.php" class="btn btn-outline-secondary w-100">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <div class="table-responsive">
 
@@ -193,19 +245,24 @@ $tickets = $stmt->fetchAll();
 
     </div>
 
-    <?php if ($totalPages > 1): ?>
+    <?php if ($totalPages > 1): 
+        $queryString = $_GET;
+        unset($queryString['page']);
+        $baseQuery = http_build_query($queryString);
+        $baseQuery = $baseQuery ? $baseQuery . '&' : '';
+    ?>
         <nav aria-label="Tickets pagination" class="mt-4">
             <ul class="pagination justify-content-center">
                 <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
-                    <a class="page-link" href="?page=<?= $page - 1 ?>">Previous</a>
+                    <a class="page-link" href="?<?= $baseQuery ?>page=<?= $page - 1 ?>">Previous</a>
                 </li>
                 <?php for ($i = 1; $i <= $totalPages; $i++): ?>
                     <li class="page-item <?= $page === $i ? 'active' : '' ?>">
-                        <a class="page-link" href="?page=<?= $i ?>"><?= $i ?></a>
+                        <a class="page-link" href="?<?= $baseQuery ?>page=<?= $i ?>"><?= $i ?></a>
                     </li>
                 <?php endfor; ?>
                 <li class="page-item <?= $page >= $totalPages ? 'disabled' : '' ?>">
-                    <a class="page-link" href="?page=<?= $page + 1 ?>">Next</a>
+                    <a class="page-link" href="?<?= $baseQuery ?>page=<?= $page + 1 ?>">Next</a>
                 </li>
             </ul>
         </nav>
