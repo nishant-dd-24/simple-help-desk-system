@@ -64,23 +64,23 @@ function generate_ticket_no(): string {
 
 function get_status_badge_class(string $status): string {
     return match (strtolower($status)) {
-        'open'        => 'bg-secondary',
-        'assigned'    => 'bg-info text-dark',
-        'in_progress' => 'bg-primary',
-        'resolved'    => 'bg-success',
-        'closed'      => 'bg-dark',
-        'reopened'    => 'bg-warning text-dark',
-        default       => 'bg-light text-dark'
+        'open'        => 'bg-secondary bg-opacity-10 text-secondary border border-secondary-subtle',
+        'assigned'    => 'bg-info bg-opacity-10 text-info-emphasis border border-info-subtle',
+        'in_progress' => 'bg-primary bg-opacity-10 text-primary border border-primary-subtle',
+        'resolved'    => 'bg-success bg-opacity-10 text-success border border-success-subtle',
+        'closed'      => 'bg-dark bg-opacity-10 text-dark border border-dark-subtle',
+        'reopened'    => 'bg-warning bg-opacity-10 text-warning-emphasis border border-warning-subtle',
+        default       => 'bg-light text-dark border border-light-subtle'
     };
 }
 
 function get_priority_badge_class(string $priority): string {
     return match (strtolower($priority)) {
-        'low'    => 'bg-light text-dark border',
-        'medium' => 'bg-info text-dark',
-        'high'   => 'bg-warning text-dark',
-        'urgent' => 'bg-danger',
-        default  => 'bg-light text-dark'
+        'low'    => 'bg-secondary bg-opacity-10 text-secondary border border-secondary-subtle',
+        'medium' => 'bg-info bg-opacity-10 text-info-emphasis border border-info-subtle',
+        'high'   => 'bg-warning bg-opacity-10 text-warning-emphasis border border-warning-subtle',
+        'urgent' => 'bg-danger bg-opacity-10 text-danger border border-danger-subtle',
+        default  => 'bg-light text-dark border border-light-subtle'
     };
 }
 
