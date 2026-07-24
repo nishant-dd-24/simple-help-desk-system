@@ -6,12 +6,13 @@ require_once '../includes/functions.php';
 
 requireAgentOrAdmin();
 
-if (!isset($_GET['id'])) {
-header('Location: index.php');
-exit();
-}
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
-$id = (int) $_GET['id'];
+if (!$id || $id < 1) {
+    flash_error('Invalid ticket ID.');
+    header('Location: index.php');
+    exit();
+}
 
 $stmt = $pdo->prepare("
     select 

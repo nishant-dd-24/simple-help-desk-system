@@ -6,12 +6,13 @@ require_once '../includes/auth.php';
 
 requireLogin();
 
-if (!isset($_GET['id'])) {
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+if (!$id || $id < 1) {
+    flash_error('Invalid ticket ID.');
     header('Location: index.php');
     exit();
 }
-
-$id = (int) $_GET['id'];
 
 $stmt = $pdo->prepare("
     select 
