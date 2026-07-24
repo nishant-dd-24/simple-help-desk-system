@@ -8,12 +8,18 @@
 CREATE DATABASE IF NOT EXISTS `helpdesk` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `helpdesk`;
 
+-- Drop dependent tables before their referenced tables
+DROP TABLE IF EXISTS `ticket_status_log`;
+DROP TABLE IF EXISTS `responses`;
+DROP TABLE IF EXISTS `tickets`;
+DROP TABLE IF EXISTS `categories`;
+DROP TABLE IF EXISTS `users`;
+
 -- =============================================================================
 -- 1. Table: users
 -- Purpose: Stores user accounts for Administrators and Support Agents (Staff).
 -- Credentials: Passwords hashed via Bcrypt (60-character hash).
 -- =============================================================================
-DROP TABLE IF EXISTS `users`;
 CREATE TABLE `users` (
     `id` INT AUTO_INCREMENT,
     `name` VARCHAR(100) NOT NULL,
@@ -31,7 +37,6 @@ CREATE TABLE `users` (
 -- 2. Table: categories
 -- Purpose: Reference lookup table for ticket categorizations.
 -- =============================================================================
-DROP TABLE IF EXISTS `categories`;
 CREATE TABLE `categories` (
     `id` INT AUTO_INCREMENT,
     `name` VARCHAR(50) NOT NULL,
@@ -48,7 +53,6 @@ CREATE TABLE `categories` (
 --  - created_by: ON DELETE RESTRICT (prevent user deletion if they created a ticket)
 --  - assigned_to: ON DELETE SET NULL (allow ticket reassignment if agent is deactivated)
 -- =============================================================================
-DROP TABLE IF EXISTS `tickets`;
 CREATE TABLE `tickets` (
     `id` INT AUTO_INCREMENT,
     `ticket_no` VARCHAR(20) NOT NULL,
@@ -77,7 +81,6 @@ CREATE TABLE `tickets` (
 --  - ticket_id: ON DELETE CASCADE (clean up responses if parent ticket is purged)
 --  - user_id: ON DELETE RESTRICT (prevent active responder user deletion)
 -- =============================================================================
-DROP TABLE IF EXISTS `responses`;
 CREATE TABLE `responses` (
     `id` INT AUTO_INCREMENT,
     `ticket_id` INT NOT NULL,
@@ -96,7 +99,6 @@ CREATE TABLE `responses` (
 --  - ticket_id: ON DELETE CASCADE (clean up log entries if ticket is deleted)
 --  - changed_by: ON DELETE RESTRICT (prevent deletion of log-referenced users)
 -- =============================================================================
-DROP TABLE IF EXISTS `ticket_status_log`;
 CREATE TABLE `ticket_status_log` (
     `id` INT AUTO_INCREMENT,
     `ticket_id` INT NOT NULL,
