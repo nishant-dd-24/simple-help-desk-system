@@ -66,6 +66,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $status = sanitize($_POST['status']);
 
+    $errors = validate_user_details($name, $email);
+
+    if ($passwordError = validate_password($password, false)) {
+        $errors['password'] = $passwordError;
+    }
+
     if ($id == $_SESSION['user_id']) {
 
         if ($role !== $user['role']) {
@@ -76,16 +82,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors['status'] = 'You cannot deactivate your own account.';
         }
 
-    }
-
-    if (empty($name)) {
-        $errors['name'] = 'Name is required.';
-    }
-
-    if (empty($email)) {
-        $errors['email'] = 'Email is required.';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errors['email'] = 'Please enter a valid email address.';
     }
 
     if (!in_array($role, ['admin', 'agent'], true)) {

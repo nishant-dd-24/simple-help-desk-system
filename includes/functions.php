@@ -158,6 +158,42 @@ function validate_ticket_data(
     return $errors;
 }
 
+function validate_user_details(string $name, string $email): array {
+    $errors = [];
+
+    if (empty($name)) {
+        $errors['name'] = 'Name is required.';
+    } elseif (mb_strlen($name) > 100) {
+        $errors['name'] = 'Name must not exceed 100 characters.';
+    }
+
+    if (empty($email)) {
+        $errors['email'] = 'Email is required.';
+    } elseif (strlen($email) > 150) {
+        $errors['email'] = 'Email must not exceed 150 characters.';
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $errors['email'] = 'Please enter a valid email address.';
+    }
+
+    return $errors;
+}
+
+function validate_password(string $password, bool $required): ?string {
+    if ($password === '') {
+        return $required ? 'Password is required.' : null;
+    }
+
+    if (mb_strlen($password) < 8) {
+        return 'Password must be at least 8 characters long.';
+    }
+
+    if (mb_strlen($password) > 255) {
+        return 'Password must not exceed 255 characters.';
+    }
+
+    return null;
+}
+
 function get_allowed_status_transitions(string $status): array {
     return match ($status) {
         'assigned' => [

@@ -30,21 +30,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $role = sanitize($_POST['role']);
 
-    if (empty($name)) {
-        $errors['name'] = 'Name is required.';
+    $errors = validate_user_details($name, $email);
+
+    if ($passwordError = validate_password($password, true)) {
+        $errors['password'] = $passwordError;
     }
 
-    if (empty($email)) {
-        $errors['email'] = 'Email is required.';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errors['email'] = 'Please enter a valid email address.';
-    }
-
-    if (empty($password)) {
-        $errors['password'] = 'Password is required.';
-    }
-
-    if (!in_array($role, ['admin', 'agent'])) {
+    if (!in_array($role, ['admin', 'agent'], true)) {
         $errors['role'] = 'Invalid role selected.';
     }
 
