@@ -89,9 +89,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             } catch (Exception $e) {
 
-                error_log($e->getMessage());
-
-                flash_error('Unable to create user.');
+                if ($e instanceof PDOException && $e->getCode() == 23000) {
+                    flash_error('Email address already exists.');
+                } else {
+                    error_log($e->getMessage());
+                    flash_error('Unable to create user.');
+                }
 
             }
         }
