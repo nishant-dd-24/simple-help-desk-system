@@ -55,11 +55,13 @@ A simple Help Desk Ticket System built using Core PHP and MySQL to demonstrate a
 - Update ticket status through defined transitions
 - Add responses to a ticket (auto-moves ticket from `assigned` to `in_progress`)
 - Ticket status history log for auditing changes
+- View all tickets with pagination
+- Filter tickets by status and priority
 
 ### User Management (Admin Only)
 - Create users (admin or agent role)
 - Edit users (name, email, password, role, status)
-- View all users in a management table
+- View all users in a management table with pagination
 - Activate / deactivate user accounts
 - Prevent an admin from changing their own role
 - Prevent an admin from deactivating their own account
@@ -334,9 +336,9 @@ These are realistic, scoped extensions that would build on the current implement
 
 - Email notifications when a ticket is created, assigned, or updated
 - File attachments on tickets and responses
-- Search and filtering on the ticket list (by status, priority, category, keyword)
-- Pagination for the tickets and users tables
+- Search and filtering on the ticket list by category or keyword
 - Inline ticket comments/edit history beyond the current status log
+- Advanced reporting and export functionality
 
 ---
 
