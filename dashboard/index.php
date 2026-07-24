@@ -14,8 +14,9 @@ $whereClause = '';
 $params = [];
 
 if (!$isAdmin) {
-    $whereClause = 'WHERE assigned_to = :userId';
-    $params[':userId'] = $userId;
+    $whereClause = 'WHERE assigned_to = :assignedUserId OR created_by = :createdUserId';
+    $params[':assignedUserId'] = $userId;
+    $params[':createdUserId'] = $userId;
 }
 
 $stmt = $pdo->prepare("

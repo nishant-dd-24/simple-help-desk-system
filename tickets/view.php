@@ -38,6 +38,7 @@ if (!$ticket) {
 if (
         $_SESSION['user_role'] !== 'admin'
         && $ticket['assigned_to'] != $_SESSION['user_id']
+        && $ticket['created_by'] != $_SESSION['user_id']
 ) {
     flash_error("You are not authorized to access this ticket.");
     header("Location: index.php");
