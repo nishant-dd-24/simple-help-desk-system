@@ -84,6 +84,22 @@ function get_priority_badge_class(string $priority): string {
     };
 }
 
+function get_allowed_status_transitions(string $status): array {
+    return match ($status) {
+        'assigned' => [
+            'in_progress' => 'In Progress',
+        ],
+        'in_progress' => [
+            'resolved' => 'Resolved',
+        ],
+        'resolved' => [
+            'closed' => 'Closed',
+            'reopened' => 'Reopened',
+        ],
+        default => [],
+    };
+}
+
 
 function update_ticket_status(
     PDO $pdo,

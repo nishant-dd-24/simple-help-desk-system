@@ -51,32 +51,9 @@ if ($ticket['status'] === 'closed') {
     exit();
 }
 
-$allowedTransitions = [
-    'open' => [
-        'assigned' => 'Assigned',
-    ],
-
-    'assigned' => [
-        'in_progress' => 'In Progress',
-    ],
-
-    'in_progress' => [
-        'resolved' => 'Resolved',
-    ],
-
-    'resolved' => [
-        'closed' => 'Closed',
-        'reopened' => 'Reopened',
-    ],
-
-    'reopened' => [
-        'assigned' => 'Assigned',
-    ],
-];
-
 $newStatus = '';
 
-$statuses = $allowedTransitions[$ticket['status']] ?? [];
+$statuses = get_allowed_status_transitions($ticket['status']);
 
 if (empty($statuses)) {
     flash_error('No status transitions are available.');

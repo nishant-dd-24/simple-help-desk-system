@@ -150,7 +150,7 @@ $tickets = $stmt->fetchAll();
                                     </a>
                                 <?php endif; ?>
 
-                                <?php if ($ticket['status'] !== 'closed'): ?>
+                                <?php if (!empty(get_allowed_status_transitions($ticket['status']))): ?>
                                     <a
                                             href="update_status.php?id=<?= escape($ticket['id']) ?>"
                                             class="btn btn-sm btn-outline-warning"
